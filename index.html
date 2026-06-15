@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ControlLab — 파이썬 제어구조 인터랙티브 학습</title>
+  <meta name="description" content="조건문·반복문·제어 구조 프로그래밍을 직접 코딩하며 익히는 학습 플랫폼. 개념마다 난이도별 실습 3문제와 즉시 피드백." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2325E8A0'/><text x='50' y='66' font-size='52' text-anchor='middle' fill='%2304130d' font-family='monospace' font-weight='bold'>&lt;/&gt;</text></svg>" />
+
+  <!-- Pretendard (UI) + CodeMirror (에디터) -->
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.css" />
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <noscript style="display:block;padding:40px;color:#EAF2EE;background:#070B0A;font-family:sans-serif">
+    ControlLab는 자바스크립트가 필요합니다. 브라우저에서 자바스크립트를 켜 주세요.
+  </noscript>
+
+  <!-- CodeMirror core + Python mode -->
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/lib/codemirror.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/codemirror@5.65.16/mode/python/python.min.js"></script>
+
+  <!-- App -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/runner.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
