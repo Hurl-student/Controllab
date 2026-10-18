@@ -8,7 +8,7 @@
 
   /* ───── persistent state ───── */
   const LS = "controllab.v1";
-  const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } };
+  const load = () => { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch { return {}; } };
   let S = Object.assign({ solved: {}, skipped: {}, attempts: {}, wrong: [], exams: {}, runs: 0, code: {}, focus: false }, load());
   const save = () => localStorage.setItem(LS, JSON.stringify(S));
 
@@ -73,10 +73,10 @@
   function renderSidebar() {
     const sb = $("#sidebar");
     const cur = location.hash;
-    let html = `<div class="brand" onclick="location.hash='#/home'">
+    let html = `<div class="brand" data-href="#/home">
         <span class="logo">&lt;/&gt;</span><b>Control<span>Lab</span></b>
       </div>
-      <div class="nav-link ${cur === "#/home" || cur === "" ? "active" : ""}" onclick="location.hash='#/home'"><span class="ico">⌂</span> 홈</div>`;
+      <div class="nav-link ${cur === "#/home" || cur === "" ? "active" : ""}" data-href="#/home"><span class="ico">⌂</span> 홈</div>`;
 
     UNITS.forEach((u) => {
       html += `<div class="nav-unit"><div class="u-head"><span>${u.no}. ${u.title}</span></div>`;
@@ -87,7 +87,7 @@
         const active = cur === `#/concept/${cid}`;
         const prog = conceptProgress(cid);
         html += `<div class="nav-link ${active ? "active" : ""} ${unlocked ? "" : "locked"}"
-            ${unlocked ? `onclick="location.hash='#/concept/${cid}'"` : ""}>
+            ${unlocked ? `data-href="#/concept/${cid}"` : ""}>
             <span class="ico">${unlocked ? (done ? "✓" : "▸") : "🔒"}</span>
             <span>${c.no} ${c.title.split(" (")[0].replace(/—.*/, "").trim()}</span>
             <span class="nav-state ${done ? "done" : ""}">${done ? "완료" : `${prog}/3`}</span>
@@ -98,14 +98,14 @@
       const eActive = cur === `#/exam/${u.exam}`;
       const eScore = S.exams[u.exam];
       html += `<div class="nav-link exam ${eActive ? "active" : ""} ${eUnlocked ? "" : "locked"}"
-          ${eUnlocked ? `onclick="location.hash='#/exam/${u.exam}'"` : ""}>
+          ${eUnlocked ? `data-href="#/exam/${u.exam}"` : ""}>
           <span class="ico">📝</span><span>${ex.title.split("—")[0].replace("모의고사", "모의고사").trim()}</span>
           <span class="nav-state ${eScore ? "done" : ""}">${eScore ? eScore.score + "/" + eScore.total : (eUnlocked ? "" : "🔒")}</span>
         </div></div>`;
     });
 
     html += `<div class="nav-unit"><div class="u-head"><span>내 학습</span></div>
-        <div class="nav-link ${cur === "#/mypage" ? "active" : ""}" onclick="location.hash='#/mypage'"><span class="ico">◷</span> 마이페이지</div>
+        <div class="nav-link ${cur === "#/mypage" ? "active" : ""}" data-href="#/mypage"><span class="ico">◷</span> 마이페이지</div>
       </div>
       <div class="sb-foot">
         <div style="font-size:12.5px;color:var(--text-2);margin-bottom:7px">전체 진도</div>
@@ -116,8 +116,8 @@
   }
 
   function setCrumb(parts) {
-    $("#crumb").innerHTML = `<span class="crumb-home" style="cursor:pointer" onclick="location.hash='#/home'">ControlLab</span>` +
-      parts.map((p) => `<span class="sep">›</span> ${p.last ? `<b>${esc(p.t)}</b>` : (p.h ? `<span style="cursor:pointer" onclick="location.hash='${p.h}'">${esc(p.t)}</span>` : esc(p.t))}`).join("");
+    $("#crumb").innerHTML = `<span class="crumb-home" style="cursor:pointer" data-href="#/home">ControlLab</span>` +
+      parts.map((p) => `<span class="sep">›</span> ${p.last ? `<b>${esc(p.t)}</b>` : (p.h ? `<span style="cursor:pointer" data-href="${esc(p.h)}">${esc(p.t)}</span>` : esc(p.t))}`).join("");
   }
 
   /* ───────────────────── HOME ───────────────────── */
@@ -132,8 +132,8 @@
         <p class="lead">조건문 · 반복문 · 제어 구조 프로그래밍. 개념 한 줄을 배우면 곧바로 코드 한 줄을 직접 짜 봅니다.
         개념마다 난이도 <b style="color:var(--easy)">하</b>·<b style="color:var(--mid)">중</b>·<b style="color:var(--hard)">상</b> 실습 3문제와 즉시 피드백을 제공합니다.</p>
         <div style="margin-top:22px;display:flex;gap:11px;flex-wrap:wrap">
-          <button class="btn primary" onclick="location.hash='#/concept/${nextTarget()}'">▶ ${op.done ? "이어서 학습하기" : "학습 시작하기"}</button>
-          <button class="btn" onclick="location.hash='#/mypage'">내 진도 보기</button>
+          <button class="btn primary" data-href="#/concept/${nextTarget()}">▶ ${op.done ? "이어서 학습하기" : "학습 시작하기"}</button>
+          <button class="btn" data-href="#/mypage">내 진도 보기</button>
         </div>
       </div>
 
@@ -148,9 +148,8 @@
       <div class="grid c3">
         ${UNITS.map((u) => {
           const cs = u.concepts; const done = cs.filter(conceptComplete).length;
-          const unlocked = conceptUnlocked(cs[0]);
           const pct = Math.round((cs.reduce((a, c) => a + conceptProgress(c), 0) / (cs.length * 3)) * 100);
-          return `<div class="card unit-card" onclick="location.hash='#/concept/${cs[0]}'">
+          return `<div class="card unit-card" data-href="#/concept/${cs[0]}">
             <div class="u-no">대단원 ${u.no}</div>
             <h3>${u.title}</h3>
             <p>${u.desc}</p>
@@ -256,7 +255,6 @@
     const key = pkey(cid, d);
     const cls = d === "easy" ? "easy" : d === "mid" ? "mid" : "hard";
     const area = $("#pracArea");
-    const isManual = (p.mode === "manual");
 
     area.innerHTML = `
       <div class="card practice">
@@ -588,10 +586,10 @@
 
       <h2 class="sec">모의고사 결과</h2>
       <div class="grid c3">
-        ${UNITS.map((u) => { const s = S.exams[u.exam]; const ex = EXAMS[u.exam];
+        ${UNITS.map((u) => { const s = S.exams[u.exam];
           return `<div class="card"><div class="prac-tag">${u.no}. ${u.title}</div>
-            <div style="font-size:24px;font-weight:900;margin-top:6px;color:${s ? "var(--mint)" : "var(--text-3)"}">${s ? s.score + " / " + s.total : "미응시"}</div>
-            ${examUnlocked(u.id) ? `<button class="btn sm ghost" style="margin-top:10px" onclick="location.hash='#/exam/${u.exam}'">${s ? "다시 풀기" : "응시하기"}</button>` : '<div class="prac-tag" style="margin-top:10px">🔒 개념 완료 후 응시</div>'}</div>`;
+            <div style="font-size:24px;font-weight:900;margin-top:6px;color:${s ? "var(--mint)" : "var(--text-3)"}">${s ? esc(s.score) + " / " + esc(s.total) : "미응시"}</div>
+            ${examUnlocked(u.id) ? `<button class="btn sm ghost" style="margin-top:10px" data-href="#/exam/${u.exam}">${s ? "다시 풀기" : "응시하기"}</button>` : '<div class="prac-tag" style="margin-top:10px">🔒 개념 완료 후 응시</div>'}</div>`;
         }).join("")}
       </div>
 
@@ -603,7 +601,7 @@
             return `<tr><td><b>${c.no}</b> ${esc(c.title.split(" (")[0].replace(/—.*/, "").trim())}</td>
               <td><span class="badge-diff ${w.d === "easy" ? "easy" : w.d === "mid" ? "mid" : "hard"}"><span class="dot"></span>${DIFF[w.d]}</span></td>
               <td>${esc(w.tag)}</td>
-              <td style="text-align:right"><button class="btn sm ghost" onclick="window.__goWrong('${w.cid}','${w.d}')">다시 풀기 →</button></td></tr>`;
+              <td style="text-align:right"><button class="btn sm ghost" data-href="#/concept/${esc(w.cid)}" data-cid="${esc(w.cid)}" data-d="${esc(w.d)}">다시 풀기 →</button></td></tr>`;
           }).join("")}</tbody></table>`}
       </div>
 
@@ -616,7 +614,14 @@
       }
     };
   }
-  window.__goWrong = (cid, d) => { activeDiff[cid] = d; location.hash = `#/concept/${cid}`; };
+
+  // 인라인 onclick 대신 data-href 위임 처리 — CSP(script-src 에 'unsafe-inline' 없음)에서도 동작
+  document.addEventListener("click", (e) => {
+    const go = e.target.closest("[data-href]");
+    if (!go) return;
+    if (go.dataset.cid && go.dataset.d) activeDiff[go.dataset.cid] = go.dataset.d; // 오답 노트 → 해당 난이도 탭
+    location.hash = go.dataset.href;
+  });
 
   /* ───────────────────── routing ───────────────────── */
   function route() {

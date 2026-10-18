@@ -48,7 +48,7 @@ const PyRunner = (() => {
       const timer = setTimeout(() => {
         if (pending.has(id)) {
           pending.delete(id);
-          try { worker.terminate(); } catch (e) {}
+          try { worker.terminate(); } catch (e) { console.warn("[PyRunner] worker.terminate() 실패 — 새 워커로 계속 진행:", e); }
           ready = false; readyPromise = null;
           emit("loading");
           // 새 워커 띄우고 준비되면 상태 갱신
